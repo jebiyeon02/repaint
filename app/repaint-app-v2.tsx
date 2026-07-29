@@ -1037,13 +1037,13 @@ function BoardModal({
   );
 }
 
-function ProfileModal({
+function ProfilePage({
   profile,
-  onClose,
+  onBack,
   onSave,
 }: {
   profile: ArtistProfile;
-  onClose: () => void;
+  onBack: () => void;
   onSave: (profile: ArtistProfile) => Promise<void>;
 }) {
   const [draft, setDraft] = useState(profile);
@@ -1053,29 +1053,29 @@ function ProfileModal({
     setSubmitting(true);
     await onSave(draft);
     setSubmitting(false);
-    onClose();
   };
 
   return (
-    <div className="modal-overlay" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
-      <section className="upload-modal compact-modal" role="dialog" aria-modal="true" aria-labelledby="profile-title">
-        <div className="modal-header">
-          <div><span>ARTIST STUDIO</span><h2 id="profile-title">프로필 편집</h2></div>
-          <button onClick={onClose} aria-label="닫기"><X /></button>
+    <main className="form-page page-width">
+      <button className="page-back" onClick={onBack}><ArrowLeft size={17} /> 이전으로</button>
+      <section className="form-page-card compact" aria-labelledby="profile-title">
+        <div className="detail-page-header">
+          <span>ARTIST STUDIO</span>
+          <h1 id="profile-title">프로필 편집</h1>
         </div>
-        <form onSubmit={submit}>
+        <form className="form-page-form" onSubmit={submit}>
           <div className="upload-fields">
             <label>작업실 이름 <em>*</em><input required value={draft.name} onChange={(event) => setDraft({ ...draft, name: event.target.value })} /></label>
             <label>아이디 <em>*</em><input required value={draft.handle} onChange={(event) => setDraft({ ...draft, handle: event.target.value.replace(/^@/, "") })} /></label>
             <label>소개 <em>*</em><textarea required value={draft.intro} onChange={(event) => setDraft({ ...draft, intro: event.target.value })} /></label>
           </div>
           <div className="upload-actions">
-            <button type="button" onClick={onClose}>취소</button>
+            <button type="button" onClick={onBack}>취소</button>
             <button type="submit" className="publish-button" disabled={submitting}>{submitting ? "저장 중..." : "변경사항 저장"}</button>
           </div>
         </form>
       </section>
-    </div>
+    </main>
   );
 }
 
@@ -1222,7 +1222,6 @@ function Footer({ onNavigate, onGuide }: { onNavigate: (view: string) => void; o
 export default function App() {
   const [view, setView] = useState("home");
   const [boardOpen, setBoardOpen] = useState(false);
-  const [profileOpen, setProfileOpen] = useState(false);
   const [requestOpen, setRequestOpen] = useState(false);
   const [guideOpen, setGuideOpen] = useState("");
   const [detailReturnView, setDetailReturnView] = useState("home");
@@ -1279,6 +1278,11 @@ export default function App() {
     setView("upload");
     window.scrollTo({ top: 0 });
   };
+  const openProfile = () => {
+    setFormReturnView(view === "profile-edit" ? "studio" : view);
+    setView("profile-edit");
+    window.scrollTo({ top: 0 });
+  };
   const openArtist = (handle: string) => {
     setSelectedArtistHandle(handle);
     setSelectedReference(null);
@@ -1322,6 +1326,9 @@ export default function App() {
   const saveProfile = async (next: ArtistProfile) => {
     const saved = await repaintApi.updateProfile(next);
     setProfile(saved);
+    setSelectedArtistHandle(saved.handle);
+    setView("studio");
+    window.scrollTo({ top: 0 });
   };
   const createRequest = async (input: Omit<RepaintRequest, "id" | "status" | "createdAt">) => {
     const request = await repaintApi.createRequest(input);
@@ -1369,7 +1376,7 @@ export default function App() {
           boards={boards}
           profile={studioProfile}
           onCreateBoard={() => setBoardOpen(true)}
-          onEditProfile={() => setProfileOpen(true)}
+          onEditProfile={openProfile}
           onOpenReference={openReference}
           onArtist={openArtist}
           isOwnStudio={isOwnStudio}
@@ -1377,6 +1384,7 @@ export default function App() {
       )}
       {view === "requests" && <RequestsPage requests={requests} onCreate={() => setRequestOpen(true)} />}
       {view === "upload" && <UploadPage onBack={() => navigate(formReturnView)} onCreate={addReference} boards={boards} />}
+      {view === "profile-edit" && <ProfilePage profile={profile} onBack={() => navigate(formReturnView)} onSave={saveProfile} />}
       {view === "reference" && selectedReference && (
         <ReferenceDetailPage
           reference={selectedReference}
@@ -1388,7 +1396,6 @@ export default function App() {
       {view === "guide" && guideOpen && <GuidePage guide={guideOpen} onBack={() => navigate(guideReturnView)} />}
       <Footer onNavigate={navigateMain} onGuide={openGuide} />
       {boardOpen && <BoardModal onClose={() => setBoardOpen(false)} onCreate={createBoard} />}
-      {profileOpen && <ProfileModal profile={profile} onClose={() => setProfileOpen(false)} onSave={saveProfile} />}
       {requestOpen && <RequestModal onClose={() => setRequestOpen(false)} onCreate={createRequest} />}
     </>
   );
