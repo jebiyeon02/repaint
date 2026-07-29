@@ -769,7 +769,7 @@ function Studio({
     : studioReferences.filter((item) => matchesBoard(item, board));
   const selectBoard = (nextBoard: string) => {
     setBoard(nextBoard);
-    window.requestAnimationFrame(() => feedRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
+    window.requestAnimationFrame(() => feedRef.current?.scrollIntoView({ block: "start" }));
   };
   const boardCards = [
     ["얼굴 표현", "눈매·눈동자·볼터치"],
@@ -1257,18 +1257,22 @@ export default function App() {
     };
   }, []);
 
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+  }, [view]);
+
   const references = [...userReferences, ...seedReferences];
   const navigate = (next: string) => {
     setSelectedReference(null);
     setGuideOpen("");
     setView(next);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0 });
   };
   const openReference = (reference: Reference) => {
     setDetailReturnView(view === "reference" ? "home" : view);
     setSelectedReference(reference);
     setView("reference");
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0 });
   };
   const openUpload = () => {
     setFormReturnView(view === "upload" ? "studio" : view);
@@ -1294,7 +1298,7 @@ export default function App() {
     setSelectedReference(null);
     setGuideOpen("");
     setView("studio");
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0 });
   };
   const navigateMain = (next: string) => {
     if (next === "studio") {
@@ -1311,7 +1315,7 @@ export default function App() {
     setGuideReturnView(view === "guide" ? "home" : view);
     setGuideOpen(guide);
     setView("guide");
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0 });
   };
   const discover = (query = "", preset = "") => {
     setDiscoverQuery(query);

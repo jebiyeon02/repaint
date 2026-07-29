@@ -39,7 +39,7 @@ test("server-renders the RE:PAINT marketplace", async () => {
 
 test("wires visible controls to the mock server API", async () => {
   const [page, api] = await Promise.all([
-    readFile(new URL("../app/repaint-app-v2.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/repaint-app-v3.tsx", import.meta.url), "utf8"),
     readFile(new URL("../lib/repaint-api.ts", import.meta.url), "utf8"),
   ]);
 

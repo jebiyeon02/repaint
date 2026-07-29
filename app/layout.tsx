@@ -4,6 +4,7 @@ import "./globals.css";
 import "./search-dropdown.css";
 import "./detail-pages.css";
 import "./form-pages.css";
+import "./instant-navigation.css";
 
 const notoSansKr = Noto_Sans_KR({
   variable: "--font-noto-sans-kr",

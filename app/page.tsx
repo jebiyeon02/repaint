@@ -1,1 +1,1 @@
-export { default } from "./repaint-app-v2";
+export { default } from "./repaint-app-v3";
