@@ -863,12 +863,12 @@ function ReferenceDetailPage({
   );
 }
 
-function UploadModal({
-  onClose,
+function UploadPage({
+  onBack,
   onCreate,
   boards,
 }: {
-  onClose: () => void;
+  onBack: () => void;
   onCreate: (reference: Reference) => Promise<void>;
   boards: string[];
 }) {
@@ -924,7 +924,6 @@ function UploadModal({
     try {
       setSubmitting(true);
       await onCreate(reference);
-      onClose();
     } catch {
       setError("저장 공간이 부족해요. 더 작은 이미지를 사용해주세요.");
     } finally {
@@ -933,13 +932,14 @@ function UploadModal({
   };
 
   return (
-    <div className="modal-overlay" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
-      <section className="upload-modal" role="dialog" aria-modal="true" aria-labelledby="upload-title">
-        <div className="modal-header">
-          <div><span>ARTIST STUDIO</span><h2 id="upload-title">새 작업 올리기</h2></div>
-          <button onClick={onClose} aria-label="닫기"><X /></button>
+    <main className="form-page page-width">
+      <button className="page-back" onClick={onBack}><ArrowLeft size={17} /> 이전으로</button>
+      <section className="form-page-card" aria-labelledby="upload-title">
+        <div className="detail-page-header">
+          <span>ARTIST STUDIO</span>
+          <h1 id="upload-title">새 작업 올리기</h1>
         </div>
-        <form onSubmit={submit}>
+        <form className="form-page-form" onSubmit={submit}>
           <div
             className={preview ? "drop-zone has-image" : "drop-zone"}
             onClick={() => fileRef.current?.click()}
@@ -989,12 +989,12 @@ function UploadModal({
             </div>
           </div>
           <div className="upload-actions">
-            <button type="button" onClick={onClose}>취소</button>
+            <button type="button" onClick={onBack}>취소</button>
             <button type="submit" className="publish-button" disabled={submitting}><Upload size={16} /> {submitting ? "공개 중..." : "작업 공개하기"}</button>
           </div>
         </form>
       </section>
-    </div>
+    </main>
   );
 }
 
@@ -1221,13 +1221,13 @@ function Footer({ onNavigate, onGuide }: { onNavigate: (view: string) => void; o
 
 export default function App() {
   const [view, setView] = useState("home");
-  const [uploadOpen, setUploadOpen] = useState(false);
   const [boardOpen, setBoardOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [requestOpen, setRequestOpen] = useState(false);
   const [guideOpen, setGuideOpen] = useState("");
   const [detailReturnView, setDetailReturnView] = useState("home");
   const [guideReturnView, setGuideReturnView] = useState("home");
+  const [formReturnView, setFormReturnView] = useState("home");
   const [selectedReference, setSelectedReference] = useState<Reference | null>(null);
   const [selectedArtistHandle, setSelectedArtistHandle] = useState("lilac.paint");
   const [userReferences, setUserReferences] = useState<Reference[]>([]);
@@ -1273,6 +1273,11 @@ export default function App() {
     setSelectedReference(reference);
     setView("reference");
     window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+  const openUpload = () => {
+    setFormReturnView(view === "upload" ? "studio" : view);
+    setView("upload");
+    window.scrollTo({ top: 0 });
   };
   const openArtist = (handle: string) => {
     setSelectedArtistHandle(handle);
@@ -1331,13 +1336,13 @@ export default function App() {
 
   return (
     <>
-      <Header active={view} onNavigate={navigateMain} onUpload={() => setUploadOpen(true)} onSearch={discover} />
+      <Header active={view} onNavigate={navigateMain} onUpload={openUpload} onSearch={discover} />
       {view === "home" && (
         <Home
           references={references}
           onDiscover={discover}
           onArtist={openArtist}
-          onUpload={() => setUploadOpen(true)}
+          onUpload={openUpload}
           onOpenReference={openReference}
           savedIds={savedIds}
           onToggleSaved={toggleSaved}
@@ -1358,7 +1363,7 @@ export default function App() {
         <Studio
           key={selectedArtistHandle}
           references={references}
-          onUpload={() => setUploadOpen(true)}
+          onUpload={openUpload}
           savedIds={savedIds}
           onToggleSaved={toggleSaved}
           boards={boards}
@@ -1371,6 +1376,7 @@ export default function App() {
         />
       )}
       {view === "requests" && <RequestsPage requests={requests} onCreate={() => setRequestOpen(true)} />}
+      {view === "upload" && <UploadPage onBack={() => navigate(formReturnView)} onCreate={addReference} boards={boards} />}
       {view === "reference" && selectedReference && (
         <ReferenceDetailPage
           reference={selectedReference}
@@ -1381,7 +1387,6 @@ export default function App() {
       )}
       {view === "guide" && guideOpen && <GuidePage guide={guideOpen} onBack={() => navigate(guideReturnView)} />}
       <Footer onNavigate={navigateMain} onGuide={openGuide} />
-      {uploadOpen && <UploadModal onClose={() => setUploadOpen(false)} onCreate={addReference} boards={boards} />}
       {boardOpen && <BoardModal onClose={() => setBoardOpen(false)} onCreate={createBoard} />}
       {profileOpen && <ProfileModal profile={profile} onClose={() => setProfileOpen(false)} onSave={saveProfile} />}
       {requestOpen && <RequestModal onClose={() => setRequestOpen(false)} onCreate={createRequest} />}
