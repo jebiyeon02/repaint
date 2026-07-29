@@ -17,13 +17,13 @@ export const metadata: Metadata = {
   openGraph: {
     title: "RE:PAINT — 소중한 피규어, 믿을 수 있는 리페인터에게",
     description: "내 피규어를 새롭게 만들어줄 리페인터를 만나보세요.",
-    images: [{ url: "/og.png", width: 1200, height: 630, alt: "RE:PAINT 피규어 리페인트 전후 비교" }],
+    images: [{ url: "/og-v2.png", width: 1200, height: 630, alt: "RE:PAINT 작업 레퍼런스 피드" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "RE:PAINT",
     description: "소중한 피규어, 믿을 수 있는 리페인터에게.",
-    images: ["/og.png"],
+    images: ["/og-v2.png"],
   },
 };
 

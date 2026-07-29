@@ -1,591 +1,737 @@
 "use client";
 
-import { FormEvent, useMemo, useState } from "react";
+import {
+  ArrowRight,
+  Bookmark,
+  Check,
+  ChevronDown,
+  ChevronRight,
+  CircleUserRound,
+  Clock3,
+  Heart,
+  ImagePlus,
+  Menu,
+  MoreHorizontal,
+  PackageCheck,
+  Paintbrush,
+  Plus,
+  Search,
+  Sparkles,
+  Star,
+  Upload,
+  X,
+} from "lucide-react";
+import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 
-type Artist = {
-  id: number;
-  name: string;
+type Reference = {
+  id: string;
+  title: string;
+  artist: string;
   handle: string;
-  specialty: string;
-  description: string;
-  figureTypes: string[];
+  board: string;
   tags: string[];
-  price: string;
-  duration: string;
-  slots: number;
-  rating: string;
-  reviews: number;
+  image: string;
   crop: string;
   tone: string;
+  size: "short" | "medium" | "tall";
+  likes: number;
+  price: string;
+  uploaded?: boolean;
+};
+
+type Artist = {
+  name: string;
+  handle: string;
+  intro: string;
+  specialty: string;
+  rating: string;
+  reviews: number;
+  slots: number;
+  avatar: string;
 };
 
 const artists: Artist[] = [
   {
-    id: 1,
     name: "라일락 스튜디오",
     handle: "lilac.paint",
-    specialty: "섬세한 눈매와 투명한 피부 표현",
-    description:
-      "캐릭터의 인상을 해치지 않으면서 눈동자와 피부 표현을 섬세하게 다듬습니다.",
-    figureTypes: ["넨도로이드", "스케일 피규어"],
-    tags: ["얼굴 리페인트", "애니메이션풍"],
-    price: "70,000원부터",
-    duration: "3–4주",
-    slots: 2,
+    intro: "원래 캐릭터의 인상을 살리는 섬세한 얼굴 리페인트",
+    specialty: "넨도로이드 · 얼굴 전문",
     rating: "4.9",
     reviews: 48,
-    crop: "70% 42%",
-    tone: "lilac",
+    slots: 2,
+    avatar: "라",
   },
   {
-    id: 2,
     name: "모노 브러시",
     handle: "mono_brush",
-    specialty: "선명한 색감의 작화풍 리페인트",
-    description:
-      "원작의 선과 색을 입체로 옮기는 작업을 좋아합니다. 헤어와 얼굴 부분 작업에 강합니다.",
-    figureTypes: ["넨도로이드", "미니 피규어"],
-    tags: ["부분 리페인트", "작화 재현"],
-    price: "55,000원부터",
-    duration: "2–3주",
-    slots: 1,
+    intro: "또렷한 색감과 선명한 작화풍 표현을 좋아해요",
+    specialty: "미니 피규어 · 부분 도색",
     rating: "5.0",
     reviews: 31,
-    crop: "96% 48%",
-    tone: "sage",
+    slots: 1,
+    avatar: "모",
   },
   {
-    id: 3,
     name: "유자 작업실",
     handle: "yuja.figure",
-    specialty: "따뜻하고 부드러운 작가 스타일",
-    description:
-      "은은한 볼터치와 자연스러운 그라데이션으로 편안한 분위기를 만듭니다.",
-    figureTypes: ["스케일 피규어", "1/6 헤드"],
-    tags: ["전체 리페인트", "작가 스타일"],
-    price: "120,000원부터",
-    duration: "4–6주",
-    slots: 3,
+    intro: "따뜻한 피부톤과 은은한 그라데이션을 만듭니다",
+    specialty: "스케일 피규어 · 전체 도색",
     rating: "4.8",
     reviews: 24,
-    crop: "83% 75%",
-    tone: "peach",
+    slots: 3,
+    avatar: "유",
+  },
+  {
+    name: "페일 블루",
+    handle: "pale.blue",
+    intro: "청량한 색감과 투명한 눈동자 표현이 주특기예요",
+    specialty: "1/6 헤드 · 작가 스타일",
+    rating: "4.9",
+    reviews: 19,
+    slots: 2,
+    avatar: "페",
   },
 ];
 
-const styles = [
-  { label: "또렷한 애니메이션풍", mark: "A", className: "style-coral" },
-  { label: "부드러운 파스텔톤", mark: "P", className: "style-lilac" },
-  { label: "원작 작화 재현", mark: "原", className: "style-sage" },
-  { label: "자유로운 작가 스타일", mark: "✦", className: "style-plum" },
+const seedReferences: Reference[] = [
+  {
+    id: "ref-1",
+    title: "보랏빛 눈동자와 부드러운 눈매",
+    artist: "라일락 스튜디오",
+    handle: "lilac.paint",
+    board: "얼굴 표현",
+    tags: ["얼굴", "눈동자", "파스텔"],
+    image: "/og-v2.png",
+    crop: "75% 40%",
+    tone: "natural",
+    size: "tall",
+    likes: 328,
+    price: "8만 원대",
+  },
+  {
+    id: "ref-2",
+    title: "원작 작화의 또렷한 색감 재현",
+    artist: "모노 브러시",
+    handle: "mono_brush",
+    board: "원작 재현",
+    tags: ["부분", "작화풍", "고채도"],
+    image: "/og-v2.png",
+    crop: "96% 36%",
+    tone: "clear",
+    size: "medium",
+    likes: 214,
+    price: "7만 원대",
+  },
+  {
+    id: "ref-3",
+    title: "살구빛 피부와 은은한 볼터치",
+    artist: "유자 작업실",
+    handle: "yuja.figure",
+    board: "따뜻한 색감",
+    tags: ["피부톤", "볼터치", "내추럴"],
+    image: "/og-v2.png",
+    crop: "84% 72%",
+    tone: "warm",
+    size: "short",
+    likes: 182,
+    price: "12만 원대",
+  },
+  {
+    id: "ref-4",
+    title: "차분한 그레이 헤어 리페인트",
+    artist: "페일 블루",
+    handle: "pale.blue",
+    board: "헤어 컬러",
+    tags: ["헤어", "그라데이션"],
+    image: "/og-v2.png",
+    crop: "66% 18%",
+    tone: "cool",
+    size: "medium",
+    likes: 146,
+    price: "6만 원대",
+  },
+  {
+    id: "ref-5",
+    title: "같은 조형, 완전히 달라진 인상",
+    artist: "라일락 스튜디오",
+    handle: "lilac.paint",
+    board: "Before & After",
+    tags: ["전후", "얼굴", "베스트"],
+    image: "/og-v2.png",
+    crop: "62% 50%",
+    tone: "before",
+    size: "short",
+    likes: 491,
+    price: "9만 원대",
+  },
+  {
+    id: "ref-6",
+    title: "작가에게 맡긴 자유로운 컬러",
+    artist: "유자 작업실",
+    handle: "yuja.figure",
+    board: "작가 스타일",
+    tags: ["전체", "오마카세", "컬러"],
+    image: "/og-v2.png",
+    crop: "100% 55%",
+    tone: "vivid",
+    size: "tall",
+    likes: 267,
+    price: "15만 원대",
+  },
+  {
+    id: "ref-7",
+    title: "눈매 선 정리와 하이라이트 추가",
+    artist: "모노 브러시",
+    handle: "mono_brush",
+    board: "디테일",
+    tags: ["눈매", "하이라이트"],
+    image: "/og-v2.png",
+    crop: "90% 42%",
+    tone: "detail",
+    size: "medium",
+    likes: 119,
+    price: "5만 원대",
+  },
+  {
+    id: "ref-8",
+    title: "낮은 채도의 빈티지 애니메이션풍",
+    artist: "페일 블루",
+    handle: "pale.blue",
+    board: "무드 레퍼런스",
+    tags: ["저채도", "빈티지"],
+    image: "/og-v2.png",
+    crop: "73% 58%",
+    tone: "muted",
+    size: "short",
+    likes: 205,
+    price: "10만 원대",
+  },
 ];
+
+const categories = [
+  { label: "얼굴 리페인트", icon: CircleUserRound },
+  { label: "헤어 리페인트", icon: Sparkles },
+  { label: "부분 리페인트", icon: Paintbrush },
+  { label: "전체 리페인트", icon: PackageCheck },
+  { label: "작가 스타일", icon: Star },
+];
+
+const filters = ["전체", "얼굴", "눈동자", "헤어", "피부톤", "작화풍", "파스텔", "오마카세"];
 
 function Logo({ onClick }: { onClick: () => void }) {
   return (
-    <button className="logo" onClick={onClick} aria-label="리페인트 홈으로">
-      <span className="logo-mark">R</span>
+    <button className="logo" onClick={onClick} aria-label="RE:PAINT 홈">
+      <span className="logo-symbol"><Paintbrush size={18} strokeWidth={2.6} /></span>
       <span>RE:<b>PAINT</b></span>
     </button>
   );
 }
 
 function Header({
-  onHome,
-  onBrowse,
-  onRequest,
   active,
+  onNavigate,
+  onUpload,
 }: {
-  onHome: () => void;
-  onBrowse: () => void;
-  onRequest: () => void;
   active: string;
+  onNavigate: (view: string) => void;
+  onUpload: () => void;
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const move = (view: string) => {
+    onNavigate(view);
+    setMenuOpen(false);
+  };
 
   return (
-    <header className="site-header">
-      <div className="header-inner">
-        <Logo onClick={onHome} />
-        <nav className={menuOpen ? "main-nav open" : "main-nav"} aria-label="주요 메뉴">
-          <button className={active === "browse" ? "active" : ""} onClick={() => { onBrowse(); setMenuOpen(false); }}>
-            작업자 둘러보기
+    <>
+      <header className="site-header">
+        <div className="header-main page-width">
+          <Logo onClick={() => move("home")} />
+          <nav className={menuOpen ? "top-nav open" : "top-nav"} aria-label="주요 메뉴">
+            <button className={active === "home" ? "active" : ""} onClick={() => move("home")}>홈</button>
+            <button className={active === "discover" ? "active" : ""} onClick={() => move("discover")}>리페인터 찾기</button>
+            <button className={active === "studio" ? "active" : ""} onClick={() => move("studio")}>작가 작업실</button>
+            <button onClick={() => move("home")}>진행 중인 의뢰</button>
+          </nav>
+          <label className="header-search">
+            <Search size={18} />
+            <input placeholder="작업 스타일이나 작가를 검색해보세요" />
+          </label>
+          <button className="upload-cta" onClick={onUpload}><Plus size={17} /> 작업 올리기</button>
+          <button className="mobile-menu" onClick={() => setMenuOpen((value) => !value)} aria-label="메뉴">
+            {menuOpen ? <X /> : <Menu />}
           </button>
-          <button onClick={() => { onRequest(); setMenuOpen(false); }}>리페인트 요청하기</button>
-          <button onClick={() => setMenuOpen(false)}>진행 중인 의뢰</button>
-        </nav>
-        <div className="header-actions">
-          <button className="artist-button">작업자로 시작하기</button>
         </div>
-        <button
-          className="menu-button"
-          aria-label="메뉴 열기"
-          aria-expanded={menuOpen}
-          onClick={() => setMenuOpen((value) => !value)}
-        >
-          <span />
-          <span />
+      </header>
+      <div className="sub-nav">
+        <div className="page-width">
+          {["얼굴", "헤어", "부분 도색", "전체 도색", "넨도로이드", "스케일 피규어", "1/6 헤드", "작업 후기"].map((item) => (
+            <button key={item} onClick={() => move("discover")}>{item}</button>
+          ))}
+        </div>
+      </div>
+    </>
+  );
+}
+
+function ReferenceImage({ item }: { item: Reference }) {
+  if (item.uploaded) {
+    return <img src={item.image} alt={item.title} />;
+  }
+  return (
+    <div
+      className={`seed-image tone-${item.tone}`}
+      style={{ backgroundImage: `url(${item.image})`, backgroundPosition: item.crop }}
+      role="img"
+      aria-label={item.title}
+    />
+  );
+}
+
+function ReferenceCard({
+  item,
+  onArtist,
+}: {
+  item: Reference;
+  onArtist: () => void;
+}) {
+  const [liked, setLiked] = useState(false);
+
+  return (
+    <article className={`reference-card size-${item.size}`}>
+      <div className="reference-visual">
+        <ReferenceImage item={item} />
+        <button className={liked ? "save-button saved" : "save-button"} onClick={() => setLiked((value) => !value)}>
+          <Bookmark size={17} fill={liked ? "currentColor" : "none"} /> {liked ? "저장됨" : "저장"}
         </button>
+        <span className="price-badge">{item.price}</span>
       </div>
-    </header>
-  );
-}
-
-function BeforeAfter({
-  crop = "82% 48%",
-  compact = false,
-}: {
-  crop?: string;
-  compact?: boolean;
-}) {
-  return (
-    <div className={compact ? "ba-image compact" : "ba-image"}>
-      <div className="ba-half before" style={{ backgroundPosition: crop }}>
-        <span>BEFORE</span>
-      </div>
-      <div className="ba-half after" style={{ backgroundPosition: crop }}>
-        <span>AFTER</span>
-      </div>
-      <div className="ba-divider"><i>›</i></div>
-    </div>
-  );
-}
-
-function ArtistCard({
-  artist,
-  onSelect,
-}: {
-  artist: Artist;
-  onSelect: (artist: Artist) => void;
-}) {
-  return (
-    <article className="artist-card" onClick={() => onSelect(artist)}>
-      <button className="favorite" aria-label={`${artist.name} 찜하기`}>♡</button>
-      <BeforeAfter crop={artist.crop} compact />
-      <div className="artist-card-body">
-        <div className="card-title-row">
-          <div>
-            <p className="eyebrow">VERIFIED REPAINTER</p>
-            <h3>{artist.name}</h3>
-          </div>
-          <span className="rating">★ {artist.rating} <small>({artist.reviews})</small></span>
-        </div>
-        <p className="specialty">{artist.specialty}</p>
-        <div className="tag-row">
-          {artist.tags.map((tag) => <span key={tag}>{tag}</span>)}
-        </div>
-        <div className="artist-meta">
-          <div><small>작업 금액</small><strong>{artist.price}</strong></div>
-          <div><small>예상 기간</small><strong>{artist.duration}</strong></div>
-        </div>
-        <div className="slot-row">
-          <span className="status-dot" />
-          지금 의뢰 가능 · <b>{artist.slots}자리 남음</b>
-          <span className="arrow">→</span>
+      <div className="reference-copy">
+        <h3>{item.title}</h3>
+        <div className="reference-tags">{item.tags.map((tag) => <span key={tag}>#{tag}</span>)}</div>
+        <div className="reference-author">
+          <button className="avatar small" onClick={onArtist}>{item.artist.slice(0, 1)}</button>
+          <button className="author-name" onClick={onArtist}>
+            <b>{item.artist}</b>
+            <span>@{item.handle}</span>
+          </button>
+          <span className="like-count"><Heart size={14} fill="#ff6b6b" color="#ff6b6b" /> {item.likes + (liked ? 1 : 0)}</span>
         </div>
       </div>
     </article>
   );
 }
 
-function RequestModal({ onClose }: { onClose: () => void }) {
-  const [step, setStep] = useState(1);
-  const [selectedAreas, setSelectedAreas] = useState<string[]>(["얼굴"]);
-  const [submitted, setSubmitted] = useState(false);
-  const [figureName, setFigureName] = useState("");
-
-  const areas = ["얼굴", "머리", "피부", "의상", "전체"];
-  const toggleArea = (area: string) => {
-    setSelectedAreas((current) =>
-      current.includes(area) ? current.filter((item) => item !== area) : [...current, area],
-    );
-  };
-
-  const handleSubmit = (event: FormEvent) => {
-    event.preventDefault();
-    if (step < 3) setStep((current) => current + 1);
-    else setSubmitted(true);
-  };
-
+function MasonryGrid({ items, onArtist }: { items: Reference[]; onArtist: () => void }) {
   return (
-    <div className="modal-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
-      <section className="request-modal" role="dialog" aria-modal="true" aria-labelledby="request-title">
-        <button className="modal-close" onClick={onClose} aria-label="닫기">×</button>
-        {submitted ? (
-          <div className="success-state">
-            <div className="success-mark">✓</div>
-            <p className="eyebrow">REQUEST SAVED</p>
-            <h2>의뢰 준비가 완료됐어요</h2>
-            <p>
-              {figureName || "피규어"}에 잘 맞는 리페인터를 찾을 수 있도록 요청 내용을 정리해 두었습니다.
-              검토 후 알림으로 안내해 드릴게요.
-            </p>
-            <button className="primary-button" onClick={onClose}>홈으로 돌아가기</button>
-          </div>
-        ) : (
-          <>
-            <div className="modal-heading">
-              <div>
-                <p className="eyebrow">REPAINT REQUEST</p>
-                <h2 id="request-title">리페인트 요청서</h2>
-              </div>
-              <span>{step} / 3</span>
-            </div>
-            <div className="progress-track"><i style={{ width: `${step * 33.333}%` }} /></div>
-            <form onSubmit={handleSubmit}>
-              {step === 1 && (
-                <div className="form-step">
-                  <h3>어떤 피규어인가요?</h3>
-                  <p>정확한 견적을 위해 기본 정보를 알려주세요.</p>
-                  <label>
-                    피규어 이름
-                    <input required value={figureName} onChange={(event) => setFigureName(event.target.value)} placeholder="예: 넨도로이드 하츠네 미쿠 2.0" />
-                  </label>
-                  <div className="form-grid">
-                    <label>
-                      제조사
-                      <input required placeholder="예: 굿스마일컴퍼니" />
-                    </label>
-                    <label>
-                      종류 및 크기
-                      <select defaultValue="">
-                        <option value="" disabled>선택해 주세요</option>
-                        <option>넨도로이드</option>
-                        <option>미니 피규어</option>
-                        <option>스케일 피규어</option>
-                        <option>1/6 헤드</option>
-                      </select>
-                    </label>
-                  </div>
-                  <label className="check-line"><input type="checkbox" required /> 정품 피규어이며, 가품·리캐스트가 아닙니다.</label>
-                </div>
-              )}
-              {step === 2 && (
-                <div className="form-step">
-                  <h3>어디를 바꾸고 싶나요?</h3>
-                  <p>여러 부위를 선택할 수 있어요. 조형이나 파손 수리는 진행하지 않습니다.</p>
-                  <div className="area-grid">
-                    {areas.map((area) => (
-                      <button
-                        type="button"
-                        className={selectedAreas.includes(area) ? "selected" : ""}
-                        onClick={() => toggleArea(area)}
-                        key={area}
-                      >
-                        <span>{selectedAreas.includes(area) ? "✓" : "+"}</span>{area}
-                      </button>
-                    ))}
-                  </div>
-                  <label>
-                    원하는 변경 내용
-                    <textarea required placeholder="예: 눈동자를 보랏빛으로 바꾸고 눈매를 조금 더 부드럽게, 볼터치를 추가하고 싶어요." />
-                  </label>
-                </div>
-              )}
-              {step === 3 && (
-                <div className="form-step">
-                  <h3>예산과 작업 방식을 정해볼까요?</h3>
-                  <p>확정 금액과 일정은 작업자와 최종 합의 후 결정됩니다.</p>
-                  <div className="form-grid">
-                    <label>
-                      희망 예산
-                      <select defaultValue="10">
-                        <option value="7">7만 원 이하</option>
-                        <option value="10">7–10만 원</option>
-                        <option value="15">10–15만 원</option>
-                        <option value="20">15만 원 이상</option>
-                      </select>
-                    </label>
-                    <label>
-                      희망 완료 시기
-                      <input type="date" required />
-                    </label>
-                  </div>
-                  <div className="method-options">
-                    <label>
-                      <input type="radio" name="method" defaultChecked />
-                      <span><b>원하는 모습대로 함께 만들기</b><small>중간 사진을 확인하고 합의된 범위에서 수정해요.</small></span>
-                    </label>
-                    <label>
-                      <input type="radio" name="method" />
-                      <span><b>작가의 스타일에 맡기기</b><small>기본 분위기만 정하고 세부 표현은 작가에게 맡겨요.</small></span>
-                    </label>
-                  </div>
-                  <label className="check-line"><input type="checkbox" required /> 리페인트는 원상 복구가 어렵다는 점을 확인했습니다.</label>
-                </div>
-              )}
-              <div className="form-actions">
-                {step > 1 && <button type="button" className="secondary-button" onClick={() => setStep((current) => current - 1)}>이전</button>}
-                <button className="primary-button" type="submit">{step === 3 ? "요청서 등록하기" : "다음 단계"}</button>
-              </div>
-            </form>
-          </>
-        )}
-      </section>
+    <div className="masonry-grid">
+      {items.map((item) => <ReferenceCard item={item} onArtist={onArtist} key={item.id} />)}
     </div>
   );
 }
 
 function Home({
-  onBrowse,
-  onRequest,
+  references,
+  onDiscover,
   onArtist,
+  onUpload,
 }: {
-  onBrowse: () => void;
-  onRequest: () => void;
-  onArtist: (artist: Artist) => void;
+  references: Reference[];
+  onDiscover: () => void;
+  onArtist: () => void;
+  onUpload: () => void;
 }) {
+  const [activeFilter, setActiveFilter] = useState("전체");
+  const visible = activeFilter === "전체"
+    ? references
+    : references.filter((item) => item.tags.includes(activeFilter));
+
   return (
     <main>
-      <section className="hero">
-        <div className="hero-orbit orbit-one" />
-        <div className="hero-orbit orbit-two" />
-        <div className="hero-content">
-          <div className="hero-copy">
-            <p className="eyebrow"><span /> FIGURE REPAINT MARKETPLACE</p>
-            <h1>소중한 피규어,<br /><em>새로운 표정</em>을 만나다.</h1>
-            <p className="hero-description">
-              검증된 리페인터의 전후 작업을 비교하고,<br />
-              내 피규어에 꼭 맞는 작업자를 만나보세요.
-            </p>
-            <div className="hero-buttons">
-              <button className="primary-button" onClick={onBrowse}>작업자 둘러보기 <span>→</span></button>
-              <button className="text-button" onClick={onRequest}>원하는 작업자를 못 찾겠어요 <span>↗</span></button>
-            </div>
-            <div className="trust-row">
-              <span>✓ 검증된 포트폴리오</span>
-              <span>✓ 작업 범위 사전 확정</span>
-              <span>✓ 단계별 진행 확인</span>
-            </div>
-          </div>
-          <div className="hero-visual">
-            <BeforeAfter />
-            <div className="floating-card float-top">
-              <span className="mini-avatar">L</span>
-              <div><b>라일락 스튜디오</b><small>얼굴 리페인트 전문</small></div>
-              <span className="verified">✓</span>
-            </div>
-            <div className="floating-card float-bottom">
-              <span className="status-dot" />
-              <div><small>현재 진행</small><b>리페인트 작업 중</b></div>
-              <strong>60%</strong>
-            </div>
+      <section className="home-hero page-width">
+        <div className="hero-copy">
+          <span className="hero-kicker">FIGURE REPAINT MARKETPLACE</span>
+          <h1>내 피규어의 새로운 모습,<br /><b>취향부터 찾아보세요</b></h1>
+          <p>마음에 드는 작업 사례를 저장하고<br />믿을 수 있는 리페인터에게 그대로 의뢰하세요.</p>
+          <label className="hero-search">
+            <Search size={22} color="#35c5f0" />
+            <input placeholder="예: 보랏빛 눈동자, 부드러운 애니메이션풍" />
+            <button onClick={onDiscover}>검색</button>
+          </label>
+          <div className="quick-links">
+            <button onClick={onDiscover}>인기 작업 사례</button>
+            <button onClick={onDiscover}>지금 의뢰 가능</button>
+            <button onClick={onDiscover}>5만 원 이하</button>
           </div>
         </div>
-        <div className="scroll-cue"><span>SCROLL TO EXPLORE</span><i /></div>
-      </section>
-
-      <section className="section artists-section">
-        <div className="section-heading">
-          <div>
-            <p className="eyebrow">AVAILABLE NOW</p>
-            <h2>지금 의뢰 가능한 리페인터</h2>
-            <p>포트폴리오와 작업 조건을 꼼꼼히 확인해 보세요.</p>
+        <div className="hero-board" aria-label="인기 리페인트 작업 미리보기">
+          <div className="hero-tile tile-main"><span>AFTER</span></div>
+          <div className="hero-tile tile-top"><span>DETAIL</span></div>
+          <div className="hero-tile tile-bottom"><span>COLOR</span></div>
+          <div className="hero-note">
+            <span className="note-avatar">라</span>
+            <div><b>이번 주 인기 작업</b><small>라일락 스튜디오 · 얼굴 리페인트</small></div>
+            <ChevronRight size={18} />
           </div>
-          <button className="see-all" onClick={onBrowse}>전체 작업자 보기 <span>→</span></button>
-        </div>
-        <div className="artist-grid">
-          {artists.map((artist) => <ArtistCard key={artist.id} artist={artist} onSelect={onArtist} />)}
         </div>
       </section>
 
-      <section className="section styles-section">
-        <div className="section-heading compact-heading">
-          <div>
-            <p className="eyebrow">FIND YOUR STYLE</p>
-            <h2>어떤 분위기를 원하세요?</h2>
-          </div>
-        </div>
-        <div className="style-grid">
-          {styles.map((style) => (
-            <button className={`style-card ${style.className}`} key={style.label} onClick={onBrowse}>
-              <span className="style-mark">{style.mark}</span>
-              <strong>{style.label}</strong>
-              <span>작업자 보기 →</span>
+      <section className="category-section page-width">
+        <div className="category-grid">
+          {categories.map(({ label, icon: Icon }, index) => (
+            <button onClick={onDiscover} key={label}>
+              <span className={`category-icon icon-${index + 1}`}><Icon size={25} /></span>
+              <b>{label}</b>
+              <small>작업 보기</small>
             </button>
           ))}
         </div>
       </section>
 
-      <section className="process-section">
-        <div className="section process-inner">
-          <div className="process-heading">
-            <p className="eyebrow">HOW IT WORKS</p>
-            <h2>맡기는 순간부터<br />돌아오는 날까지</h2>
-            <p>합의한 작업 내용과 진행 단계를<br />한눈에 확인할 수 있어요.</p>
+      <section className="content-section page-width">
+        <div className="section-title-row">
+          <div>
+            <h2>취향에 맞는 작업을 찾아보세요</h2>
+            <p>마음에 드는 사례를 저장해두면 의뢰할 때 바로 보여줄 수 있어요.</p>
           </div>
-          <ol className="process-list">
-            {[
-              ["01", "작업자 선택", "전후 포트폴리오와 조건을 비교해요."],
-              ["02", "작업 내용 확정", "가격, 범위, 기간을 시작 전에 정해요."],
-              ["03", "진행 과정 확인", "수령부터 리페인트까지 단계를 확인해요."],
-              ["04", "완성 및 반환", "완성 사진을 확인하고 안전하게 돌려받아요."],
-            ].map(([number, title, body]) => (
-              <li key={number}>
-                <span>{number}</span>
-                <div><b>{title}</b><small>{body}</small></div>
-              </li>
+          <button className="more-link" onClick={onDiscover}>전체보기 <ChevronRight size={16} /></button>
+        </div>
+        <div className="chip-row">
+          {filters.map((filter) => (
+            <button className={activeFilter === filter ? "active" : ""} onClick={() => setActiveFilter(filter)} key={filter}>{filter}</button>
+          ))}
+        </div>
+        <MasonryGrid items={visible} onArtist={onArtist} />
+      </section>
+
+      <section className="artist-section">
+        <div className="page-width">
+          <div className="section-title-row">
+            <div>
+              <h2>요즘 인기 있는 리페인터</h2>
+              <p>실제 작업과 후기를 확인하고 나와 맞는 작가를 찾아보세요.</p>
+            </div>
+            <button className="more-link" onClick={onDiscover}>전체 리페인터 <ChevronRight size={16} /></button>
+          </div>
+          <div className="artist-list">
+            {artists.map((artist) => (
+              <article className="artist-profile-card" key={artist.handle}>
+                <div className="profile-cover cover-art" />
+                <div className="profile-body">
+                  <span className="avatar">{artist.avatar}</span>
+                  <div className="artist-status"><i /> 의뢰 {artist.slots}자리 남음</div>
+                  <h3>{artist.name}</h3>
+                  <p className="artist-handle">@{artist.handle}</p>
+                  <p className="artist-intro">{artist.intro}</p>
+                  <span className="artist-specialty">{artist.specialty}</span>
+                  <div className="artist-rating"><Star size={14} fill="#ffd43b" color="#ffd43b" /><b>{artist.rating}</b><span>후기 {artist.reviews}</span></div>
+                  <button onClick={onArtist}>작업실 보기</button>
+                </div>
+              </article>
             ))}
-          </ol>
+          </div>
         </div>
       </section>
 
-      <section className="section request-banner">
+      <section className="creator-banner page-width">
         <div>
-          <p className="eyebrow">NEED A LITTLE HELP?</p>
-          <h2>어떤 작업자가 맞을지 모르겠다면</h2>
-          <p>피규어 사진과 원하는 모습을 알려주세요.<br />요청에 맞는 리페인터를 함께 찾아드릴게요.</p>
-          <button className="light-button" onClick={onRequest}>리페인트 요청서 작성하기 <span>→</span></button>
+          <span>RE:PAINT FOR ARTISTS</span>
+          <h2>작업 사진이 흩어져 있나요?</h2>
+          <p>나만의 작업실에 레퍼런스를 보드별로 모으고,<br />내 스타일을 찾는 의뢰자에게 보여주세요.</p>
+          <button onClick={onUpload}><Upload size={18} /> 첫 작업 올리기</button>
         </div>
-        <div className="banner-card">
-          <span className="paint-stroke">R</span>
-          <p>당신의 피규어가<br /><b>다시 사랑받는 순간</b></p>
+        <div className="banner-pins">
+          <div /><div /><div />
+        </div>
+      </section>
+
+      <section className="trust-strip">
+        <div className="page-width">
+          <div><Check size={21} /><span><b>검증된 포트폴리오</b><small>운영자가 작업 사례를 확인해요</small></span></div>
+          <div><PackageCheck size={21} /><span><b>작업 범위 사전 확정</b><small>가격과 수정 범위를 먼저 정해요</small></span></div>
+          <div><Clock3 size={21} /><span><b>단계별 진행 확인</b><small>수령부터 반환까지 확인해요</small></span></div>
         </div>
       </section>
     </main>
   );
 }
 
-function Browse({
+function Discover({
+  references,
   onArtist,
-  onRequest,
 }: {
-  onArtist: (artist: Artist) => void;
-  onRequest: () => void;
+  references: Reference[];
+  onArtist: () => void;
 }) {
-  const [filter, setFilter] = useState("전체");
-  const [search, setSearch] = useState("");
-  const filters = ["전체", "얼굴 리페인트", "부분 리페인트", "전체 리페인트", "넨도로이드", "스케일 피규어"];
-  const results = useMemo(() => artists.filter((artist) => {
-    const matchesFilter = filter === "전체" || [...artist.tags, ...artist.figureTypes].includes(filter);
-    const matchesSearch = `${artist.name} ${artist.specialty} ${artist.tags.join(" ")}`.includes(search);
-    return matchesFilter && matchesSearch;
-  }), [filter, search]);
+  const [query, setQuery] = useState("");
+  const [activeFilter, setActiveFilter] = useState("전체");
+  const filtered = useMemo(() => references.filter((item) => {
+    const text = `${item.title} ${item.artist} ${item.tags.join(" ")}`;
+    const matchQuery = text.toLowerCase().includes(query.toLowerCase());
+    const matchFilter = activeFilter === "전체" || item.tags.includes(activeFilter);
+    return matchQuery && matchFilter;
+  }), [references, query, activeFilter]);
 
   return (
-    <main className="browse-page">
-      <section className="browse-hero section">
-        <p className="eyebrow">MEET THE REPAINTERS</p>
-        <h1>내 피규어에 맞는<br />리페인터를 찾아보세요.</h1>
-        <p>실제 전후 작업과 조건을 비교하고 안심하고 의뢰하세요.</p>
-        <label className="search-box">
-          <span>⌕</span>
-          <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="작업자명이나 원하는 스타일을 검색해 보세요" />
-        </label>
-      </section>
-      <section className="section browse-results">
-        <div className="filter-row">
-          {filters.map((item) => <button className={filter === item ? "active" : ""} onClick={() => setFilter(item)} key={item}>{item}</button>)}
+    <main className="discover-page page-width">
+      <div className="discover-heading">
+        <h1>리페인트 작업 둘러보기</h1>
+        <p>실제 작업 사례에서 원하는 느낌을 먼저 찾아보세요.</p>
+      </div>
+      <div className="discover-tools">
+        <label><Search size={19} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="스타일, 부위, 작가명 검색" /></label>
+        <button>가격대 <ChevronDown size={15} /></button>
+        <button>예상 기간 <ChevronDown size={15} /></button>
+        <button>접수 가능 <ChevronDown size={15} /></button>
+      </div>
+      <div className="chip-row discover-chips">
+        {filters.map((filter) => <button className={filter === activeFilter ? "active" : ""} onClick={() => setActiveFilter(filter)} key={filter}>{filter}</button>)}
+      </div>
+      <div className="result-count"><b>{filtered.length}</b>개의 작업 사례 <span>인기순 <ChevronDown size={14} /></span></div>
+      {filtered.length ? <MasonryGrid items={filtered} onArtist={onArtist} /> : (
+        <div className="empty-result"><Search size={36} /><h2>검색 결과가 없어요</h2><p>다른 스타일이나 부위로 다시 찾아보세요.</p></div>
+      )}
+    </main>
+  );
+}
+
+function Studio({
+  references,
+  onUpload,
+}: {
+  references: Reference[];
+  onUpload: () => void;
+}) {
+  const myReferences = references.filter((item) => item.uploaded);
+  const boardGroups = ["전체 작업", "얼굴 표현", "원작 재현", "컬러 레퍼런스"];
+  const [board, setBoard] = useState("전체 작업");
+
+  return (
+    <main className="studio-page">
+      <section className="studio-profile page-width">
+        <div className="studio-avatar">라</div>
+        <div className="studio-copy">
+          <div><h1>라일락 스튜디오</h1><span className="verified-mark"><Check size={13} /> 인증 작가</span></div>
+          <p>@lilac.paint · 캐릭터의 원래 인상을 살리는 섬세한 얼굴 리페인트</p>
+          <div className="studio-stats"><span><b>{8 + myReferences.length}</b> 작업</span><span><b>4</b> 보드</span><span><b>328</b> 저장</span></div>
         </div>
-        <div className="results-heading"><b>{results.length}명의 리페인터</b><span>현재 접수 가능 순</span></div>
-        {results.length ? (
-          <div className="artist-grid">{results.map((artist) => <ArtistCard key={artist.id} artist={artist} onSelect={onArtist} />)}</div>
-        ) : (
-          <div className="empty-state">
-            <span>R</span>
-            <h2>조건에 맞는 작업자를 찾지 못했어요</h2>
-            <p>요청서를 남기면 조건에 맞는 작업자를 함께 찾아드릴게요.</p>
-            <button className="primary-button" onClick={onRequest}>리페인트 요청하기</button>
+        <button className="edit-profile">프로필 편집</button>
+      </section>
+      <section className="studio-content page-width">
+        <div className="studio-toolbar">
+          <div className="board-tabs">
+            {boardGroups.map((item) => <button className={board === item ? "active" : ""} onClick={() => setBoard(item)} key={item}>{item}</button>)}
           </div>
+          <button className="studio-upload" onClick={onUpload}><Plus size={17} /> 새 작업 올리기</button>
+        </div>
+        <div className="board-summary-grid">
+          {[
+            ["얼굴 표현", "눈매·눈동자·볼터치", 5],
+            ["원작 재현", "작화와 색감을 입체로", 3],
+            ["컬러 레퍼런스", "좋아하는 색 조합", myReferences.length],
+          ].map(([title, description, count], index) => (
+            <article className={`board-card board-${index + 1}`} key={String(title)}>
+              <div className="board-collage"><i /><i /><i /></div>
+              <div><b>{title}</b><span>{description}</span><small>{count}개의 작업</small></div>
+            </article>
+          ))}
+          <button className="new-board"><Plus size={23} /><b>새 보드 만들기</b><span>레퍼런스를 주제별로 정리하세요</span></button>
+        </div>
+        <div className="studio-feed-title">
+          <h2>최근 올린 작업</h2>
+          <span>내 작업은 이 기기에 안전하게 저장돼요.</span>
+        </div>
+        {myReferences.length ? <MasonryGrid items={myReferences} onArtist={() => {}} /> : (
+          <button className="first-upload" onClick={onUpload}>
+            <ImagePlus size={36} />
+            <b>아직 직접 올린 작업이 없어요</b>
+            <span>첫 작업을 올리고 나만의 포트폴리오를 시작해보세요.</span>
+          </button>
         )}
       </section>
     </main>
   );
 }
 
-function ArtistDetail({ artist, onRequest }: { artist: Artist; onRequest: () => void }) {
+function UploadModal({
+  onClose,
+  onCreate,
+}: {
+  onClose: () => void;
+  onCreate: (reference: Reference) => void;
+}) {
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [preview, setPreview] = useState("");
+  const [fileName, setFileName] = useState("");
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+  const [board, setBoard] = useState("얼굴 표현");
+  const [tags, setTags] = useState("");
+  const [error, setError] = useState("");
+
+  const readFile = (file?: File) => {
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      setError("이미지 파일만 올릴 수 있어요.");
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      setError("이미지는 2MB 이하로 올려주세요.");
+      return;
+    }
+    setError("");
+    setFileName(file.name);
+    const reader = new FileReader();
+    reader.onload = () => setPreview(String(reader.result));
+    reader.readAsDataURL(file);
+  };
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    if (!preview) {
+      setError("작업 이미지를 먼저 추가해주세요.");
+      return;
+    }
+    const reference: Reference = {
+      id: `user-${Date.now()}`,
+      title,
+      artist: "라일락 스튜디오",
+      handle: "lilac.paint",
+      board,
+      tags: tags.split(",").map((tag) => tag.trim()).filter(Boolean).slice(0, 5),
+      image: preview,
+      crop: "50% 50%",
+      tone: "natural",
+      size: "medium",
+      likes: 0,
+      price: "가격 협의",
+      uploaded: true,
+    };
+    try {
+      onCreate(reference);
+      onClose();
+    } catch {
+      setError("저장 공간이 부족해요. 더 작은 이미지를 사용해주세요.");
+    }
+  };
+
   return (
-    <main className="detail-page">
-      <section className="section detail-hero">
-        <div className="detail-gallery">
-          <BeforeAfter crop={artist.crop} />
-          <div className="thumbnail-row">
-            <div className="detail-thumb selected" />
-            <div className="detail-thumb second" />
-            <div className="detail-thumb third" />
+    <div className="modal-overlay" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
+      <section className="upload-modal" role="dialog" aria-modal="true" aria-labelledby="upload-title">
+        <div className="modal-header">
+          <div><span>ARTIST STUDIO</span><h2 id="upload-title">새 작업 올리기</h2></div>
+          <button onClick={onClose} aria-label="닫기"><X /></button>
+        </div>
+        <form onSubmit={submit}>
+          <div
+            className={preview ? "drop-zone has-image" : "drop-zone"}
+            onClick={() => fileRef.current?.click()}
+            onDragOver={(event) => event.preventDefault()}
+            onDrop={(event) => {
+              event.preventDefault();
+              readFile(event.dataTransfer.files[0]);
+            }}
+          >
+            <input ref={fileRef} type="file" accept="image/*" hidden onChange={(event) => readFile(event.target.files?.[0])} />
+            {preview ? (
+              <>
+                <img src={preview} alt="업로드 미리보기" />
+                <button type="button" className="replace-image">이미지 바꾸기</button>
+              </>
+            ) : (
+              <>
+                <span><ImagePlus size={30} /></span>
+                <b>작업 이미지를 끌어다 놓으세요</b>
+                <p>또는 클릭해서 파일 선택 · JPG, PNG, WEBP · 최대 2MB</p>
+                <small>세로 이미지를 올리면 피드에서 더 돋보여요.</small>
+              </>
+            )}
           </div>
-        </div>
-        <div className="detail-info">
-          <div className="availability"><span className="status-dot" /> 지금 의뢰 가능 · {artist.slots}자리 남음</div>
-          <p className="eyebrow">VERIFIED REPAINTER</p>
-          <h1>{artist.name}</h1>
-          <p className="handle">@{artist.handle}</p>
-          <h2>{artist.specialty}</h2>
-          <p className="detail-description">{artist.description}</p>
-          <div className="tag-row">{artist.tags.map((tag) => <span key={tag}>{tag}</span>)}</div>
-          <dl className="detail-stats">
-            <div><dt>평균 작업 금액</dt><dd>{artist.price}</dd></div>
-            <div><dt>평균 작업 기간</dt><dd>{artist.duration}</dd></div>
-            <div><dt>후기</dt><dd>★ {artist.rating} <small>({artist.reviews})</small></dd></div>
-          </dl>
-          <button className="primary-button full-button" onClick={onRequest}>이 작업자에게 의뢰하기 <span>→</span></button>
-          <p className="safe-note">✓ 견적 수락 전에는 결제되지 않아요</p>
-        </div>
+          {fileName && <p className="file-name"><Check size={13} /> {fileName}</p>}
+          {error && <p className="form-error">{error}</p>}
+          <div className="upload-fields">
+            <label>
+              작업 제목 <em>*</em>
+              <input required value={title} onChange={(event) => setTitle(event.target.value)} placeholder="예: 보랏빛 눈동자와 부드러운 눈매" />
+            </label>
+            <label>
+              작업 설명
+              <textarea value={description} onChange={(event) => setDescription(event.target.value)} placeholder="어떤 부분을 어떻게 표현했는지 알려주세요." />
+            </label>
+            <div className="field-row">
+              <label>
+                보드 <em>*</em>
+                <select value={board} onChange={(event) => setBoard(event.target.value)}>
+                  <option>얼굴 표현</option>
+                  <option>원작 재현</option>
+                  <option>컬러 레퍼런스</option>
+                  <option>Before & After</option>
+                </select>
+              </label>
+              <label>
+                태그
+                <input value={tags} onChange={(event) => setTags(event.target.value)} placeholder="눈동자, 파스텔, 얼굴" />
+              </label>
+            </div>
+          </div>
+          <div className="upload-actions">
+            <button type="button" onClick={onClose}>취소</button>
+            <button type="submit" className="publish-button"><Upload size={16} /> 작업 공개하기</button>
+          </div>
+        </form>
       </section>
-      <section className="section detail-content">
-        <div className="portfolio-column">
-          <p className="eyebrow">PORTFOLIO 01</p>
-          <h2>눈매와 눈동자 색 변경,<br />은은한 볼터치 추가</h2>
-          <BeforeAfter crop={artist.crop} />
-        </div>
-        <aside className="work-brief">
-          <h3>이 작업의 의뢰 내용</h3>
-          <div><small>작업 대상</small><b>넨도로이드 얼굴 파츠 2개</b></div>
-          <div><small>변경한 부분</small><b>눈매 · 눈동자 색 · 볼터치</b></div>
-          <div><small>작업 기간</small><b>18일</b></div>
-          <div><small>가격대</small><b>8만–10만 원대</b></div>
-          <blockquote>“원래 캐릭터의 차분한 인상은 유지하면서 눈빛에 깊이를 더했어요.”</blockquote>
-        </aside>
-      </section>
-    </main>
+    </div>
   );
 }
 
-function Footer({ onHome, onBrowse, onRequest }: { onHome: () => void; onBrowse: () => void; onRequest: () => void }) {
+function Footer({ onNavigate }: { onNavigate: (view: string) => void }) {
   return (
     <footer>
-      <div className="footer-inner">
-        <Logo onClick={onHome} />
-        <p>피규어 리페인트, 누구에게 맡겨야 할지 고민될 때.</p>
-        <div>
-          <button onClick={onBrowse}>작업자 둘러보기</button>
-          <button onClick={onRequest}>리페인트 요청하기</button>
-          <button>이용 정책</button>
-        </div>
-        <small>© 2026 RE:PAINT. All rights reserved.</small>
+      <div className="footer-grid page-width">
+        <div className="footer-brand"><Logo onClick={() => onNavigate("home")} /><p>피규어 리페인트, 누구에게 맡겨야 할지 고민될 때.</p></div>
+        <div><b>서비스</b><button onClick={() => onNavigate("discover")}>리페인터 찾기</button><button onClick={() => onNavigate("home")}>리페인트 요청</button><button onClick={() => onNavigate("studio")}>작가 작업실</button></div>
+        <div><b>이용 안내</b><button>작업 진행 방식</button><button>수정 및 취소 정책</button><button>금지 대상 안내</button></div>
+        <div><b>고객센터</b><strong>평일 10:00–18:00</strong><span>help@repaint.kr</span></div>
       </div>
+      <div className="footer-bottom page-width">© 2026 RE:PAINT · Terms · Privacy</div>
     </footer>
   );
 }
 
 export default function App() {
-  const [view, setView] = useState<"home" | "browse" | "detail">("home");
-  const [selectedArtist, setSelectedArtist] = useState(artists[0]);
-  const [requestOpen, setRequestOpen] = useState(false);
+  const [view, setView] = useState("home");
+  const [uploadOpen, setUploadOpen] = useState(false);
+  const [userReferences, setUserReferences] = useState<Reference[]>([]);
 
-  const navigate = (nextView: "home" | "browse") => {
-    setView(nextView);
+  useEffect(() => {
+    try {
+      const stored = window.localStorage.getItem("repaint-artist-references");
+      if (stored) setUserReferences(JSON.parse(stored));
+    } catch {
+      window.localStorage.removeItem("repaint-artist-references");
+    }
+  }, []);
+
+  const references = [...userReferences, ...seedReferences];
+  const navigate = (next: string) => {
+    setView(next);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
-
-  const openArtist = (artist: Artist) => {
-    setSelectedArtist(artist);
-    setView("detail");
-    window.scrollTo({ top: 0, behavior: "smooth" });
+  const addReference = (reference: Reference) => {
+    const next = [reference, ...userReferences];
+    window.localStorage.setItem("repaint-artist-references", JSON.stringify(next));
+    setUserReferences(next);
+    setView("studio");
   };
 
   return (
     <>
-      <Header
-        onHome={() => navigate("home")}
-        onBrowse={() => navigate("browse")}
-        onRequest={() => setRequestOpen(true)}
-        active={view}
-      />
-      {view === "home" && <Home onBrowse={() => navigate("browse")} onRequest={() => setRequestOpen(true)} onArtist={openArtist} />}
-      {view === "browse" && <Browse onArtist={openArtist} onRequest={() => setRequestOpen(true)} />}
-      {view === "detail" && <ArtistDetail artist={selectedArtist} onRequest={() => setRequestOpen(true)} />}
-      <Footer onHome={() => navigate("home")} onBrowse={() => navigate("browse")} onRequest={() => setRequestOpen(true)} />
-      {requestOpen && <RequestModal onClose={() => setRequestOpen(false)} />}
+      <Header active={view} onNavigate={navigate} onUpload={() => setUploadOpen(true)} />
+      {view === "home" && <Home references={references} onDiscover={() => navigate("discover")} onArtist={() => navigate("studio")} onUpload={() => setUploadOpen(true)} />}
+      {view === "discover" && <Discover references={references} onArtist={() => navigate("studio")} />}
+      {view === "studio" && <Studio references={references} onUpload={() => setUploadOpen(true)} />}
+      <Footer onNavigate={navigate} />
+      {uploadOpen && <UploadModal onClose={() => setUploadOpen(false)} onCreate={addReference} />}
     </>
   );
 }
