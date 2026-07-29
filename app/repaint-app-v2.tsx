@@ -1079,14 +1079,16 @@ function ProfilePage({
   );
 }
 
-function RequestModal({
-  onClose,
+function RequestPage({
+  onBack,
   onCreate,
+  initialArtist,
 }: {
-  onClose: () => void;
+  onBack: () => void;
   onCreate: (request: Omit<RepaintRequest, "id" | "status" | "createdAt">) => Promise<void>;
+  initialArtist?: string;
 }) {
-  const [artist, setArtist] = useState(artists[0].name);
+  const [artist, setArtist] = useState(initialArtist ?? artists[0].name);
   const [service, setService] = useState("얼굴 리페인트");
   const [figure, setFigure] = useState("");
   const [budget, setBudget] = useState("10만 원 이하");
@@ -1098,17 +1100,17 @@ function RequestModal({
     setSubmitting(true);
     await onCreate({ artist, service, figure, budget, message });
     setSubmitting(false);
-    onClose();
   };
 
   return (
-    <div className="modal-overlay" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
-      <section className="upload-modal" role="dialog" aria-modal="true" aria-labelledby="request-title">
-        <div className="modal-header">
-          <div><span>REPAINT REQUEST</span><h2 id="request-title">리페인트 의뢰하기</h2></div>
-          <button onClick={onClose} aria-label="닫기"><X /></button>
+    <main className="form-page page-width">
+      <button className="page-back" onClick={onBack}><ArrowLeft size={17} /> 이전으로</button>
+      <section className="form-page-card" aria-labelledby="request-title">
+        <div className="detail-page-header">
+          <span>REPAINT REQUEST</span>
+          <h1 id="request-title">견적·의뢰서 작성</h1>
         </div>
-        <form onSubmit={submit}>
+        <form className="form-page-form" onSubmit={submit}>
           <div className="upload-fields">
             <div className="field-row">
               <label>리페인터 <em>*</em><select value={artist} onChange={(event) => setArtist(event.target.value)}>{artists.map((item) => <option key={item.handle}>{item.name}</option>)}</select></label>
@@ -1119,12 +1121,12 @@ function RequestModal({
             <label>요청 내용 <em>*</em><textarea required value={message} onChange={(event) => setMessage(event.target.value)} placeholder="원하는 색감과 수정 범위를 알려주세요." /></label>
           </div>
           <div className="upload-actions">
-            <button type="button" onClick={onClose}>취소</button>
+            <button type="button" onClick={onBack}>취소</button>
             <button type="submit" className="publish-button" disabled={submitting}><ArrowRight size={16} /> {submitting ? "전송 중..." : "의뢰서 보내기"}</button>
           </div>
         </form>
       </section>
-    </div>
+    </main>
   );
 }
 
@@ -1222,7 +1224,6 @@ function Footer({ onNavigate, onGuide }: { onNavigate: (view: string) => void; o
 export default function App() {
   const [view, setView] = useState("home");
   const [boardOpen, setBoardOpen] = useState(false);
-  const [requestOpen, setRequestOpen] = useState(false);
   const [guideOpen, setGuideOpen] = useState("");
   const [detailReturnView, setDetailReturnView] = useState("home");
   const [guideReturnView, setGuideReturnView] = useState("home");
@@ -1258,10 +1259,6 @@ export default function App() {
 
   const references = [...userReferences, ...seedReferences];
   const navigate = (next: string) => {
-    if (next === "request") {
-      setRequestOpen(true);
-      return;
-    }
     setSelectedReference(null);
     setGuideOpen("");
     setView(next);
@@ -1283,6 +1280,15 @@ export default function App() {
     setView("profile-edit");
     window.scrollTo({ top: 0 });
   };
+  const openRequest = () => {
+    setFormReturnView(view === "request-form" ? "home" : view);
+    setView("request-form");
+    window.scrollTo({ top: 0 });
+  };
+  const returnFromForm = () => {
+    setView(formReturnView);
+    window.scrollTo({ top: 0 });
+  };
   const openArtist = (handle: string) => {
     setSelectedArtistHandle(handle);
     setSelectedReference(null);
@@ -1293,6 +1299,10 @@ export default function App() {
   const navigateMain = (next: string) => {
     if (next === "studio") {
       openArtist(profile.handle);
+      return;
+    }
+    if (next === "request") {
+      openRequest();
       return;
     }
     navigate(next);
@@ -1333,7 +1343,9 @@ export default function App() {
   const createRequest = async (input: Omit<RepaintRequest, "id" | "status" | "createdAt">) => {
     const request = await repaintApi.createRequest(input);
     setRequests((current) => [request, ...current]);
+    setSelectedReference(null);
     setView("requests");
+    window.scrollTo({ top: 0 });
   };
   const listedArtist = artists.find((artist) => artist.handle === selectedArtistHandle);
   const studioProfile: ArtistProfile = listedArtist
@@ -1382,21 +1394,21 @@ export default function App() {
           isOwnStudio={isOwnStudio}
         />
       )}
-      {view === "requests" && <RequestsPage requests={requests} onCreate={() => setRequestOpen(true)} />}
-      {view === "upload" && <UploadPage onBack={() => navigate(formReturnView)} onCreate={addReference} boards={boards} />}
-      {view === "profile-edit" && <ProfilePage profile={profile} onBack={() => navigate(formReturnView)} onSave={saveProfile} />}
+      {view === "requests" && <RequestsPage requests={requests} onCreate={openRequest} />}
+      {view === "upload" && <UploadPage onBack={returnFromForm} onCreate={addReference} boards={boards} />}
+      {view === "profile-edit" && <ProfilePage profile={profile} onBack={returnFromForm} onSave={saveProfile} />}
+      {view === "request-form" && <RequestPage initialArtist={selectedReference?.artist} onBack={returnFromForm} onCreate={createRequest} />}
       {view === "reference" && selectedReference && (
         <ReferenceDetailPage
           reference={selectedReference}
           onBack={() => navigate(detailReturnView)}
           onArtist={() => openArtist(selectedReference.handle)}
-          onRequest={() => setRequestOpen(true)}
+          onRequest={openRequest}
         />
       )}
       {view === "guide" && guideOpen && <GuidePage guide={guideOpen} onBack={() => navigate(guideReturnView)} />}
       <Footer onNavigate={navigateMain} onGuide={openGuide} />
       {boardOpen && <BoardModal onClose={() => setBoardOpen(false)} onCreate={createBoard} />}
-      {requestOpen && <RequestModal onClose={() => setRequestOpen(false)} onCreate={createRequest} />}
     </>
   );
 }
