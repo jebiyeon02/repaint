@@ -141,10 +141,6 @@ textarea:focus-visible {
   gap: 22px;
 }
 
-.header-actions .login-button {
-  font-weight: 600;
-}
-
 .header-actions .artist-button {
   padding: 11px 18px;
   border-radius: 4px;
@@ -1486,10 +1482,6 @@ footer {
 
   .main-nav button {
     font-size: 12px;
-  }
-
-  .header-actions .login-button {
-    display: none;
   }
 
   .hero-content {

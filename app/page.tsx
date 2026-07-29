@@ -114,7 +114,6 @@ function Header({
           <button onClick={() => setMenuOpen(false)}>진행 중인 의뢰</button>
         </nav>
         <div className="header-actions">
-          <button className="login-button">로그인</button>
           <button className="artist-button">작업자로 시작하기</button>
         </div>
         <button
