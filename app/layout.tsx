@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import { Noto_Sans_KR } from "next/font/google";
 import "./globals.css";
+import "./search-dropdown.css";
+import "./detail-pages.css";
+import "./form-pages.css";
+import "./instant-navigation.css";
 
 const notoSansKr = Noto_Sans_KR({
   variable: "--font-noto-sans-kr",

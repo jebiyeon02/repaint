@@ -1,0 +1,59 @@
+.search-suggestions {
+  position: absolute;
+  z-index: 80;
+  top: calc(100% + 8px);
+  right: 0;
+  left: 0;
+  min-width: 260px;
+  padding: 8px;
+  display: none;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: white;
+  box-shadow: 0 14px 35px rgba(35, 47, 52, 0.16);
+}
+
+.header-search:focus-within .search-suggestions,
+.hero-search:focus-within .search-suggestions,
+.discover-search:focus-within .search-suggestions {
+  display: block;
+}
+
+.search-suggestions > small {
+  padding: 5px 8px 7px;
+  display: block;
+  color: var(--muted);
+  font-size: 8px;
+  font-weight: 750;
+}
+
+.search-suggestions > button,
+.hero-search .search-suggestions > button {
+  width: 100%;
+  min-height: 36px;
+  height: 36px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #596268;
+  background: white;
+  text-align: left;
+  font-size: 10px;
+  font-weight: 400;
+}
+
+.search-suggestions > button:hover,
+.search-suggestions > button:focus-visible,
+.hero-search .search-suggestions > button:hover,
+.hero-search .search-suggestions > button:focus-visible {
+  color: var(--blue-deep);
+  background: var(--blue-soft);
+}
+
+.hero-search .search-suggestions {
+  top: calc(100% + 10px);
+}

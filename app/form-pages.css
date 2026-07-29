@@ -1,0 +1,46 @@
+.form-page {
+  padding-top: 44px;
+  padding-bottom: 78px;
+}
+
+.form-page-card {
+  width: min(820px, 100%);
+  margin: 0 auto;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: white;
+  box-shadow: 0 14px 42px rgba(28, 44, 51, 0.08);
+}
+
+.form-page-card.compact {
+  width: min(620px, 100%);
+}
+
+.form-page-form {
+  padding: 24px 28px 0;
+}
+
+.form-page-form .upload-actions {
+  margin-right: -28px;
+  margin-left: -28px;
+}
+
+@media (max-width: 490px) {
+  .form-page {
+    padding-top: 28px;
+    padding-bottom: 52px;
+  }
+
+  .form-page-form {
+    padding-right: 19px;
+    padding-left: 19px;
+  }
+
+  .form-page-form .upload-actions {
+    margin-right: -19px;
+    margin-left: -19px;
+    padding-right: 19px;
+    padding-left: 19px;
+  }
+}
