@@ -1,0 +1,212 @@
+.detail-page,
+.guide-page {
+  padding-top: 44px;
+  padding-bottom: 78px;
+}
+
+.page-back {
+  margin-bottom: 18px;
+  padding: 8px 0;
+  border: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #687278;
+  background: none;
+  cursor: pointer;
+  font-size: 10px;
+  font-weight: 750;
+}
+
+.page-back:hover,
+.page-back:focus-visible {
+  color: var(--blue-deep);
+}
+
+.reference-detail-page-card,
+.guide-page-card {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: white;
+  box-shadow: 0 14px 42px rgba(28, 44, 51, 0.08);
+}
+
+.detail-page-header {
+  padding: 28px;
+  border-bottom: 1px solid var(--line);
+}
+
+.detail-page-header span {
+  color: var(--blue-deep);
+  font-size: 8px;
+  font-weight: 850;
+  letter-spacing: 1.2px;
+}
+
+.detail-page-header h1 {
+  margin: 7px 0 0;
+  font-size: 25px;
+  letter-spacing: -1px;
+}
+
+.reference-detail-page-card .reference-detail-body {
+  padding: 26px 28px 30px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(260px, 0.9fr);
+  gap: 28px;
+}
+
+.reference-detail-page-card .reference-detail-image {
+  min-height: 380px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #eef1f2;
+}
+
+.reference-detail-page-card .reference-detail-image img,
+.reference-detail-page-card .reference-detail-image .seed-image {
+  width: 100%;
+  height: 100%;
+  min-height: 380px;
+  display: block;
+  object-fit: cover;
+  background-size: auto 120%;
+}
+
+.reference-detail-page-card .reference-detail-copy {
+  padding-top: 5px;
+}
+
+.reference-detail-page-card .reference-detail-artist {
+  color: var(--blue-deep);
+  font-size: 9px;
+  font-weight: 750;
+}
+
+.reference-detail-page-card .reference-detail-copy h3 {
+  margin: 19px 0 8px;
+  font-size: 14px;
+}
+
+.reference-detail-page-card .reference-detail-copy > p {
+  margin: 0;
+  color: #626c72;
+  font-size: 10px;
+  line-height: 1.75;
+}
+
+.reference-detail-page-card .reference-detail-tags {
+  margin-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.reference-detail-page-card .reference-detail-tags span {
+  padding: 6px 8px;
+  border-radius: 5px;
+  color: var(--blue-deep);
+  background: var(--blue-soft);
+  font-size: 9px;
+}
+
+.reference-detail-page-card .reference-detail-copy dl {
+  margin: 22px 0 0;
+  border-top: 1px solid var(--line);
+}
+
+.reference-detail-page-card .reference-detail-copy dl > div {
+  padding: 12px 0;
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  font-size: 9px;
+}
+
+.reference-detail-page-card .reference-detail-copy dt {
+  color: var(--muted);
+}
+
+.reference-detail-page-card .reference-detail-copy dd {
+  margin: 0;
+  font-weight: 750;
+}
+
+.reference-detail-page-card .reference-detail-actions {
+  margin-top: 18px;
+  display: grid;
+  grid-template-columns: 1fr 1.25fr;
+  gap: 8px;
+}
+
+.reference-detail-page-card .reference-detail-actions button {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--blue);
+  border-radius: 6px;
+  color: var(--blue-deep);
+  background: white;
+  cursor: pointer;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.reference-detail-page-card .reference-detail-actions button.primary {
+  color: white;
+  background: var(--blue);
+}
+
+.reference-detail-page-card .reference-detail-actions button:hover {
+  filter: brightness(0.98);
+}
+
+.guide-page-card {
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.guide-page-body {
+  min-height: 220px;
+  padding: 34px 28px 45px;
+}
+
+.guide-page-body p {
+  max-width: 600px;
+  margin: 0;
+  color: #5f696f;
+  font-size: 13px;
+  line-height: 1.9;
+}
+
+.avatar.small:focus-visible,
+.author-name:focus-visible {
+  outline: 2px solid rgba(53, 197, 240, 0.45);
+  outline-offset: 2px;
+  border-radius: 5px;
+}
+
+@media (max-width: 780px) {
+  .reference-detail-page-card .reference-detail-body {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 490px) {
+  .detail-page,
+  .guide-page {
+    padding-top: 28px;
+    padding-bottom: 52px;
+  }
+
+  .detail-page-header,
+  .reference-detail-page-card .reference-detail-body,
+  .guide-page-body {
+    padding-right: 19px;
+    padding-left: 19px;
+  }
+
+  .reference-detail-page-card .reference-detail-actions {
+    grid-template-columns: 1fr;
+  }
+}
